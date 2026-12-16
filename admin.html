@@ -76,6 +76,7 @@ button:focus-visible,.drop:focus-visible{outline:2px solid var(--blue-hi);outlin
 .save.on{display:flex}
 .save span{color:var(--mute)}
 .help{font-size:14px;color:var(--mute)}
+.help.warn{color:var(--ink)}
 .help ol{padding-left:20px}
 .help a{color:#fff}
 </style>
@@ -102,7 +103,7 @@ button:focus-visible,.drop:focus-visible{outline:2px solid var(--blue-hi);outlin
     <ol>
       <li>No GitHub, abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
       <li>Dê um nome (ex.: <i>portfolio</i>) e escolha a validade (ex.: 1 ano).</li>
-      <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque o repositório do site.</li>
+      <li>Em <b>Repository access</b>, escolha <b>All repositories</b> (o site e os repositórios de fotos).</li>
       <li>Em <b>Permissions → Repository permissions → Contents</b>, escolha <b>Read and write</b>.</li>
       <li>Clique em <b>Generate token</b>, copie e cole aqui.</li>
     </ol>
@@ -120,6 +121,7 @@ button:focus-visible,.drop:focus-visible{outline:2px solid var(--blue-hi);outlin
     <span>Toque para escolher ou arraste aqui. As fotos ficam na qualidade original.</span>
   </div>
   <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple hidden>
+  <p class="help" id="space"></p>
   <div id="upMsg"></div>
   <div class="list" id="list"></div>
   <p class="help" id="noPhotos" hidden>Ainda não tem fotos. Adicione as primeiras ali em cima.</p>
@@ -169,21 +171,55 @@ const KEY = 'portfolio-admin';
 let cfg = {}, data = null, sha = null, saved = '', removed = [], branch = 'main';
 
 /* ---------- GitHub ---------- */
-async function gh(path, opts = {}){
-  const r = await fetch('https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + path, {
+async function ghAt(repo, path, opts = {}){
+  const r = await fetch('https://api.github.com/repos/' + cfg.owner + '/' + repo + path, {
     ...opts,
     headers:{Authorization:'Bearer ' + cfg.token, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(opts.body ? {'Content-Type':'application/json'} : {})}
   });
   if(!r.ok){ const e = new Error('GitHub ' + r.status); e.status = r.status; try{ e.detail = (await r.json()).message; }catch(_){} throw e; }
   return r.status === 204 ? null : r.json();
 }
+const gh = (path, opts) => ghAt(cfg.repo, path, opts);
 const b64utf8 = s => { const b = new TextEncoder().encode(s); let x = ''; for(let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(x); };
 const utf8b64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
-const putFile = (path, content, message, fileSha) =>
-  gh('/contents/' + enc(path), {method:'PUT', body:JSON.stringify({message, content, branch, ...(fileSha ? {sha:fileSha} : {})})});
-const shaOf = async path => { try{ return (await gh('/contents/' + enc(path) + '?ref=' + encodeURIComponent(branch))).sha; }catch(e){ if(e.status === 404) return null; throw e; } };
-const raw = src => /^https?:/.test(src) ? src : 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + branch + '/' + enc(src);
+/* ---------- onde cada arquivo mora ----------
+   O site (páginas, textos, miniaturas) fica no repositório do site.
+   As fotos originais ficam em repositórios de fotos: "fotos-1", "fotos-2"...
+   Cada um guarda até 900 MB (o GitHub Pages aceita 1 GB por repositório),
+   então o espaço total cresce criando mais um. No data.json o caminho da
+   original começa com "/": "/fotos-1/arquivo.jpg". */
+const STORE = 'fotos-', CAP = 900e6;
+let stores = [], storesReady = Promise.resolve();
+const loc = p => { const m = /^\/([^/]+)\/(.+)$/.exec(p); if(!m) return {repo:cfg.repo, path:p, br:branch}; const st = stores.find(x => x.name === m[1]); return {repo:m[1], path:m[2], br:st ? st.branch : 'main'}; };
+const putFile = (path, content, message, fileSha) => { const l = loc(path);
+  return ghAt(l.repo, '/contents/' + enc(l.path), {method:'PUT', body:JSON.stringify({message, content, branch:l.br, ...(fileSha ? {sha:fileSha} : {})})}); };
+const shaOf = async path => { const l = loc(path); try{ return (await ghAt(l.repo, '/contents/' + enc(l.path) + '?ref=' + encodeURIComponent(l.br))).sha; }catch(e){ if(e.status === 404) return null; throw e; } };
+const delFile = async path => { const s = await shaOf(path); if(!s) return; const l = loc(path);
+  await ghAt(l.repo, '/contents/' + enc(l.path), {method:'DELETE', body:JSON.stringify({message:'Remove ' + l.path, sha:s, branch:l.br})}); };
+const raw = src => { if(/^https?:/.test(src)) return src; const l = loc(src); return 'https://raw.githubusercontent.com/' + cfg.owner + '/' + l.repo + '/' + l.br + '/' + enc(l.path); };
+const gb = n => (n / 1e9).toFixed(1).replace('.', ',') + ' GB';
+async function findStores(){
+  const found = [];
+  for(let n = 1; n <= 40; n++){
+    let info; try{ info = await ghAt(STORE + n, ''); }catch(e){ if(e.status === 404) break; throw e; }
+    const st = {name:STORE + n, branch:info.default_branch || 'main', used:0, nojekyll:false};
+    try{
+      const t = await ghAt(st.name, '/git/trees/' + encodeURIComponent(st.branch) + '?recursive=1');
+      (t.tree || []).forEach(f => { if(f.type === 'blob'){ st.used += f.size || 0; if(f.path === '.nojekyll') st.nojekyll = true; } });
+    }catch(e){ if(e.status !== 404 && e.status !== 409) throw e; }
+    found.push(st);
+  }
+  stores = found; space();
+}
+function space(){
+  const el = $('space'); el.classList.remove('warn');
+  if(!stores.length){ el.textContent = 'As fotos originais ficam no repositório do site (até 1 GB no total).'; return; }
+  const used = stores.reduce((n, x) => n + x.used, 0), total = stores.length * CAP, next = STORE + (stores.length + 1);
+  el.textContent = 'Espaço das fotos: ' + gb(used) + ' usados de ' + gb(total) + '.';
+  if(used > total * 0.85){ el.classList.add('warn'); el.textContent += ' Está quase cheio: crie no GitHub um repositório público chamado "' + next + '" (com README) e ligue o Pages nele em Settings → Pages → Branch main. O espaço aumenta sozinho.'; }
+}
+const pickStore = size => stores.find(x => x.used + size <= CAP) || null;
 const blob64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
 
 function errText(e){
@@ -228,6 +264,8 @@ async function connect(){
   $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false;
   $('panelSub').textContent = cfg.owner + '/' + cfg.repo;
   fill(); render();
+  $('space').textContent = 'Conferindo o espaço das fotos…';
+  storesReady = findStores().catch(() => { stores = []; $('space').textContent = 'Não consegui conferir o espaço das fotos agora. Recarregue a página antes de enviar fotos.'; storesReady = null; });
 }
 
 $('loginForm').onsubmit = async e => {
@@ -373,11 +411,11 @@ $('saveBtn').onclick = async () => {
     await saveData('Atualiza site');
     saved = snap;
     for(const src of gone){
-      const s = await shaOf(src);
-      if(s) await gh('/contents/' + enc(src), {method:'DELETE', body:JSON.stringify({message:'Remove ' + src, sha:s, branch})});
+      await delFile(src);
       removed = removed.filter(x => x !== src);
     }
     dirty();
+    if(gone.some(x => x[0] === '/')) storesReady = findStores().catch(() => {});
     msg($('upMsg'), 'Salvo! O site atualiza em cerca de 1 minuto.');
   }catch(e){ dirty(); msg($('upMsg'), errText(e), true); }
   b.disabled = !!sending;
@@ -484,7 +522,9 @@ async function upload(files){
   files = [...files].filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
   if(!files.length || busy) return;
   if(removed.length || JSON.stringify(data) !== saved){ msg($('upMsg'), 'Salve ou desfaça as alterações antes de adicionar fotos.', true); return; }
+  if(!storesReady){ msg($('upMsg'), 'Não consegui conferir o espaço das fotos. Recarregue a página e tente de novo.', true); return; }
   busy = true;
+  await storesReady;
   const box = $('upMsg'); box.innerHTML = '';
   const m = document.createElement('div'); m.className = 'msg'; const t = document.createElement('div'); const bar = document.createElement('div'); bar.className = 'bar'; const fillb = document.createElement('i'); bar.append(fillb); m.append(t, bar); box.append(m);
   const added = [], fails = [];
@@ -496,8 +536,13 @@ async function upload(files){
       if(f.size > BIG){ fails.push(f.name + ': passa de 40 MB, o limite do GitHub para envio pelo site.'); continue; }
       const p = await preparePhoto(f);
       const base = stamp() + '-' + Math.random().toString(36).slice(2, 7);
-      const src = 'photos/' + base + '.' + p.orig.ext;
-      await putFile(src, await blob64(p.orig.blob), 'Adiciona ' + src);
+      const st = pickStore(p.orig.blob.size);
+      if(!st && stores.length){ fails.push(f.name + ': o espaço das fotos acabou. Crie no GitHub um repositório público chamado "' + STORE + (stores.length + 1) + '" (com README), ligue o Pages nele (Settings → Pages → Branch main) e recarregue esta página.'); continue; }
+      const src = st ? '/' + st.name + '/' + base + '.' + p.orig.ext : 'photos/' + base + '.' + p.orig.ext;
+      if(st && !st.nojekyll){ st.nojekyll = true; try{ await putFile('/' + st.name + '/.nojekyll', '', 'Publica os arquivos como estão'); }catch(_){} }
+      try{ await putFile(src, await blob64(p.orig.blob), 'Adiciona ' + base); }
+      catch(e){ if(st && (e.status === 403 || e.status === 404)){ e.store = st.name; } throw e; }
+      if(st){ st.used += p.orig.blob.size; space(); }
       const item = {src, w:p.w, h:p.h, added:new Date().toISOString(), _local:p.url};
       /* cópias leves para a grade; se falharem, a foto original continua valendo */
       for(const [key, blob, name] of [['thumb', p.thumb, base + '.jpg'], ['small', p.small, base + '-p.jpg']]){
@@ -508,6 +553,7 @@ async function upload(files){
       added.push(item);
     }catch(e){
       if(e.message === 'formato') fails.push(f.name + ' (formato não suportado neste navegador, tente JPG)');
+      else if(e.store){ fails.push('A chave não tem acesso ao repositório "' + e.store + '". Gere uma chave nova com Repository access: All repositories.'); break; }
       else { fails.push(f.name + ': ' + errText(e)); if(e.status === 401 || e.status === 403) break; }
     }
   }
@@ -518,7 +564,7 @@ async function upload(files){
     render();
   }
   m.remove();
-  const ok = added.length ? added.length + ' foto(s) publicada(s) na qualidade original. O site atualiza em cerca de 1 minuto.' : '';
+  const ok = added.length ? added.length + ' foto(s) publicada(s) na qualidade original. Elas aparecem no site em 1 a 3 minutos.' : '';
   msg(box, [ok, ...fails].filter(Boolean).join('\n'), fails.length > 0);
   busy = false; $('file').value = '';
 }

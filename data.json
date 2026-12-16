@@ -3,11 +3,11 @@
     "name": "Isabella Silva",
     "role": "Publicidade e Fotografia",
     "city": "Rio de Janeiro",
-    "bio": "Fotógrafa e estudante de Publicidade. 1º lugar no CineUVA 2025, categoria Videoclipe.",
+    "bio": "Fotógrafa e estudante de Publicidade. 1º lugar no CineUVA 2025, categoria Videoclipe. TESTE-BIO",
     "email": "isolasphotography@gmail.com",
     "instagram": "@isolasphotography",
     "linkedin": "https://www.linkedin.com/in/isabella-silva-856a53309/",
-    "avatar": "me/perfil.jpg",
+    "avatar": "me/perfil-20261216-210706.jpg",
     "portrait": "me/sobre.jpg",
     "status": "aberta a oportunidades e estágios"
   },
@@ -72,20 +72,20 @@
   },
   "photos": [
     {
-      "src": "/fotos-1/20261216-210521-oqldi.jpg",
-      "w": 1600,
-      "h": 2400,
-      "added": "2026-12-16T21:05:21.977Z",
-      "thumb": "photos/mini/20261216-210521-oqldi.jpg",
-      "small": "photos/mini/20261216-210521-oqldi-p.jpg"
-    },
-    {
       "src": "/fotos-1/20261216-210517-4cu4i.jpg",
       "w": 2400,
       "h": 1600,
       "added": "2026-12-16T21:05:18.254Z",
       "thumb": "photos/mini/20261216-210517-4cu4i.jpg",
       "small": "photos/mini/20261216-210517-4cu4i-p.jpg"
+    },
+    {
+      "src": "/fotos-1/20261216-210521-oqldi.jpg",
+      "w": 1600,
+      "h": 2400,
+      "added": "2026-12-16T21:05:21.977Z",
+      "thumb": "photos/mini/20261216-210521-oqldi.jpg",
+      "small": "photos/mini/20261216-210521-oqldi-p.jpg"
     },
     {
       "src": "/fotos-1/20261216-210505-5brk0.jpg",

@@ -70,14 +70,5 @@
     "skills": "Fotografia; Mídias sociais; Marketing de mídias sociais; Comunicação digital; Microsoft Office; Ensino de inglês",
     "languages": "Inglês — intermediário a avançado"
   },
-  "photos": [
-    {
-      "src": "/fotos-1/20261216-203127-gr91h.jpg",
-      "w": 4000,
-      "h": 2667,
-      "added": "2026-12-16T20:31:32.467Z",
-      "thumb": "photos/mini/20261216-203127-gr91h.jpg",
-      "small": "photos/mini/20261216-203127-gr91h-p.jpg"
-    }
-  ]
+  "photos": []
 }

@@ -115,14 +115,11 @@ a{color:inherit}
 .flat span:not(:last-child)::after{content:" / ";color:var(--mute)}
 .pdf{display:inline-block;margin-top:4px;text-decoration:none;border-bottom:1px solid var(--mute)}
 .pdf:hover{border-color:#fff}
-.print{margin-top:clamp(36px,5vw,56px);display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid #2a2a2a;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:background .2s,border-color .2s}
-.print:hover{background:var(--blue);border-color:var(--blue)}
-.print:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media print{
   @page{margin:16mm}
   :root{--ink:#000;--soft:#333;--mute:#555;--line:#ddd}
   body{background:#fff;color:#000;font-size:11pt}
-  .top,.tabs,#v-fotos,.ava,.portrait,.print,footer,.lb,.arr,.prof .more{display:none!important}
+  .top,.tabs,#v-fotos,.ava,.portrait,footer,.lb,.arr,.prof .more{display:none!important}
   #v-sobre-mim[hidden]{display:block!important}
   .view{animation:none;min-height:0;padding:0}
   .prof{display:block;padding:0 0 12pt}
@@ -215,7 +212,6 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
       </div>
     </div></div>
     <div class="wrap cv" id="cv"></div>
-    <div class="wrap"><button class="print" id="print" type="button">imprimir ou salvar currículo em pdf <span aria-hidden="true">↓</span></button></div>
   </section>
 </main>
 
@@ -308,7 +304,6 @@ async function load(){
 
   txt($('foot'), '© ' + new Date().getFullYear() + ' ' + name + (p.city ? ' — ' + p.city : ''));
   if(p.email){ const m = $('footMail'); m.href = 'mailto:' + p.email; m.textContent = p.email; m.hidden = false; }
-  $('print').hidden = !$('cv').children.length;
   /* nome no topo aparece quando o perfil sai da tela */
   new IntersectionObserver(([e]) => $('top').classList.toggle('named', !e.isIntersecting), {rootMargin:'-54px 0px 0px 0px'}).observe($('name'));
   route();
@@ -326,7 +321,6 @@ function route(){
   if(v === 'fotos') layout();
 }
 addEventListener('hashchange', route);
-$('print').onclick = () => { try{ print(); }catch(_){} };
 $('toTop').onclick = e => { e.preventDefault(); scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); };
 
 let tiles = [];

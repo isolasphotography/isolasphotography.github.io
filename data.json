@@ -72,6 +72,22 @@
   },
   "photos": [
     {
+      "src": "/fotos-1/20261216-210521-oqldi.jpg",
+      "w": 1600,
+      "h": 2400,
+      "added": "2026-12-16T21:05:21.977Z",
+      "thumb": "photos/mini/20261216-210521-oqldi.jpg",
+      "small": "photos/mini/20261216-210521-oqldi-p.jpg"
+    },
+    {
+      "src": "/fotos-1/20261216-210517-4cu4i.jpg",
+      "w": 2400,
+      "h": 1600,
+      "added": "2026-12-16T21:05:18.254Z",
+      "thumb": "photos/mini/20261216-210517-4cu4i.jpg",
+      "small": "photos/mini/20261216-210517-4cu4i-p.jpg"
+    },
+    {
       "src": "/fotos-1/20261216-210505-5brk0.jpg",
       "w": 2000,
       "h": 3000,

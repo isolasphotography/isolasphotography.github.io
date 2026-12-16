@@ -3,13 +3,14 @@
     "name": "Isabella Silva",
     "role": "Publicidade e Fotografia",
     "city": "Rio de Janeiro",
-    "bio": "Fotógrafa e estudante de Publicidade. 1º lugar no CineUVA 2025, categoria Videoclipe.",
+    "bio": "Fotógrafa e estudante de Publicidade. 1º lugar no CineUVA 2025, categoria Videoclipe. TESTE-BIO",
     "email": "isolasphotography@gmail.com",
     "instagram": "@isolasphotography",
     "linkedin": "https://www.linkedin.com/in/isabella-silva-856a53309/",
-    "avatar": "me/perfil.jpg",
+    "avatar": "me/perfil-20261216-204053.jpg",
     "portrait": "me/sobre.jpg",
-    "status": "aberta a oportunidades e estágios"
+    "status": "aberta a oportunidades e estágios",
+    "tiktok": "@teste_tiktok"
   },
   "cv": {
     "about": "Graduanda em Publicidade na Universidade Veiga de Almeida e fotógrafa, com formação complementar em fotografia e inglês, incluindo estudos na International House London. Possui conhecimentos em marketing de mídias sociais, comunicação digital e Microsoft Office.",
@@ -65,20 +66,23 @@
             "desc": ""
           }
         ]
+      },
+      {
+        "title": "TESTE SEÇÃO",
+        "items": [
+          {
+            "title": "Item de teste",
+            "org": "Detalhe de teste",
+            "period": "2099",
+            "desc": "Descrição de teste"
+          }
+        ]
       }
     ],
-    "skills": "Fotografia; Mídias sociais; Marketing de mídias sociais; Comunicação digital; Microsoft Office; Ensino de inglês",
+    "skills": "Fotografia; Mídias sociais; Marketing de mídias sociais; Comunicação digital; Microsoft Office; Ensino de inglês; TESTE-COMPETENCIA",
     "languages": "Inglês — intermediário a avançado"
   },
   "photos": [
-    {
-      "src": "/fotos-1/20261216-203943-zhjdj.png",
-      "w": 1200,
-      "h": 1800,
-      "added": "2026-12-16T20:39:45.863Z",
-      "thumb": "photos/mini/20261216-203943-zhjdj.jpg",
-      "small": "photos/mini/20261216-203943-zhjdj-p.jpg"
-    },
     {
       "src": "/fotos-1/20261216-203858-l03gb.webp",
       "w": 2400,
@@ -86,6 +90,14 @@
       "added": "2026-12-16T20:39:00.269Z",
       "thumb": "photos/mini/20261216-203858-l03gb.jpg",
       "small": "photos/mini/20261216-203858-l03gb-p.jpg"
+    },
+    {
+      "src": "/fotos-1/20261216-203943-zhjdj.png",
+      "w": 1200,
+      "h": 1800,
+      "added": "2026-12-16T20:39:45.863Z",
+      "thumb": "photos/mini/20261216-203943-zhjdj.jpg",
+      "small": "photos/mini/20261216-203943-zhjdj-p.jpg"
     },
     {
       "src": "/fotos-1/20261216-203854-hisyn.png",

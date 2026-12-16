@@ -72,6 +72,14 @@
   },
   "photos": [
     {
+      "src": "/fotos-1/20261216-221319-i6xut.jpg",
+      "w": 2576,
+      "h": 1717,
+      "added": "2026-12-16T22:13:21.066Z",
+      "thumb": "photos/mini/20261216-221319-i6xut.jpg",
+      "small": "photos/mini/20261216-221319-i6xut-p.jpg"
+    },
+    {
       "src": "/fotos-1/20261216-221306-827zh.jpg",
       "w": 1717,
       "h": 2576,

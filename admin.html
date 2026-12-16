@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>admin · portfolio</title>
+<style>
+/* AZUL: use o mesmo tom do index.html */
+:root{--blue:#101d51;--blue-up:#1a2b6e;--blue-hi:#ffffff}
+:root{color-scheme:dark;--bg:#000;--ink:#f3f3f1;--mute:#8d8d93;--line:#26262b;--soft:#121215;--red:#ff6a5e;--f:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+::selection{background:var(--blue);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+.mono{font-size:13px;text-transform:lowercase}
+.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top div{max-width:980px;margin:auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top b{font-weight:700;font-size:15px}
+.top a,.link{color:var(--mute);background:none;border:0;cursor:pointer;text-decoration:none;padding:10px 0}
+.top a:hover,.link:hover{color:var(--ink)}
+main{max-width:980px;margin:auto;padding:24px 16px 110px}
+h1{font-weight:500;text-transform:uppercase;font-size:clamp(40px,9vw,72px);letter-spacing:-.045em;line-height:.88;margin:24px 0 10px}
+h1 i{display:none}
+h2{font-weight:500;text-transform:uppercase;font-size:30px;letter-spacing:-.04em;line-height:1;margin:56px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h2 small{font-size:13px;letter-spacing:0;color:var(--mute);text-transform:lowercase}
+h3{margin:30px 0 10px;color:var(--mute);font-weight:400;padding-bottom:8px;border-bottom:2px solid var(--blue)}
+p.sub{color:var(--mute);margin:0 0 22px}
+label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--blue-hi);outline:none}
+button:focus-visible,.drop:focus-visible{outline:2px solid var(--blue-hi);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.btn{font:500 14px var(--f);text-transform:lowercase;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--blue-up)}
+.btn.ghost{background:none;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--blue-hi)}
+.btn:disabled{opacity:.4;cursor:default}
+.drop{margin-top:6px;border:1px dashed #3a3a42;border-radius:14px;padding:36px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--blue-hi);background:color-mix(in srgb,var(--blue) 35%,transparent)}
+.drop b{display:block;font-weight:500;font-size:22px;letter-spacing:-.03em;text-transform:uppercase;margin-bottom:4px}
+.drop span{color:var(--mute);font-size:14px}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--soft);border-left:2px solid var(--blue-hi);font-size:14px;white-space:pre-line}
+.msg.err{color:var(--red);border-color:var(--red)}
+.bar{height:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue-hi);width:0;transition:width .3s}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card.cover{border-color:var(--blue-hi)}
+.card .tag{position:absolute;top:8px;left:8px;background:var(--blue);color:#fff;padding:3px 10px;border-radius:999px}
+.card .th{aspect-ratio:1;background:var(--soft)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card input{border:0;border-top:1px solid var(--line);font-size:14px;padding:9px 10px;background:none}
+.card .tools{display:flex;border-top:1px solid var(--line)}
+.card .tools button{flex:1;min-height:42px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;font-size:15px}
+.card .tools button:hover{color:var(--blue-hi)}
+.card .tools button+button{border-left:1px solid var(--line)}
+.card .tools .del{color:var(--red);font-size:12px}
+.entry{border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-bottom:12px}
+.secbox{border:1px solid #2a2a30;border-radius:14px;padding:6px 14px 14px;margin-bottom:16px;background:#070707}
+.secbox>.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.entry .tools{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.entry .tools button,.secbox>.tools button{min-height:38px;padding:0 14px;background:none;border:1px solid var(--line);border-radius:999px;color:var(--ink);cursor:pointer;font:13px var(--f);text-transform:lowercase}
+.entry .tools button:hover,.secbox>.tools button:hover{border-color:#fff}
+.entry .tools .del,.secbox>.tools .del{color:var(--red)}
+.mes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px;margin:6px 0 4px}
+.me{display:flex;gap:18px;align-items:center}
+.ava.tall{border-radius:8px;height:105px}
+.ava{width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--blue);display:grid;place-items:center;font-weight:600;font-size:24px;flex:none}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.pdfrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pdfrow a{color:#fff}
+.save{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px;display:none;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;z-index:6}
+.save.on{display:flex}
+.save span{color:var(--mute)}
+.help{font-size:14px;color:var(--mute)}
+.help ol{padding-left:20px}
+.help a{color:#fff}
+</style>
+</head>
+<body>
+<div class="top"><div><b>admin</b><span class="mono"><a href="./" id="siteLink">ver site ↗</a> <button class="link mono" id="logout" hidden>· sair</button></span></div></div>
+
+<main>
+<!-- LOGIN -->
+<section id="login" hidden>
+  <h1>Entrar<i>.</i></h1>
+  <p class="sub">Use a chave de acesso do GitHub. Ela fica salva só neste aparelho.</p>
+  <form id="loginForm">
+    <div class="row">
+      <div><label for="owner">Usuário do GitHub</label><input id="owner" autocomplete="username" required></div>
+      <div><label for="repo">Repositório</label><input id="repo" required></div>
+    </div>
+    <label for="token">Chave de acesso (token)</label>
+    <input id="token" type="password" autocomplete="off" placeholder="github_pat_…" required>
+    <p><button class="btn" id="loginBtn">entrar</button></p>
+  </form>
+  <div id="loginMsg"></div>
+  <details class="help"><summary>Como gerar a chave?</summary>
+    <ol>
+      <li>No GitHub, abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+      <li>Dê um nome (ex.: <i>portfolio</i>) e escolha a validade (ex.: 1 ano).</li>
+      <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque o repositório do site.</li>
+      <li>Em <b>Permissions → Repository permissions → Contents</b>, escolha <b>Read and write</b>.</li>
+      <li>Clique em <b>Generate token</b>, copie e cole aqui.</li>
+    </ol>
+  </details>
+</section>
+
+<!-- PAINEL -->
+<section id="panel" hidden>
+  <h1>Seu site<i>.</i></h1>
+  <p class="sub mono" id="panelSub"></p>
+
+  <h2>Fotos <small id="cnt"></small></h2>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Adicionar fotos">
+    <b>+ adicionar fotos</b>
+    <span>Toque para escolher ou arraste aqui. As fotos ficam na qualidade original.</span>
+  </div>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple hidden>
+  <div id="upMsg"></div>
+  <div class="list" id="list"></div>
+  <p class="help" id="noPhotos" hidden>Ainda não tem fotos. Adicione as primeiras ali em cima.</p>
+
+  <h2>Perfil</h2>
+  <div class="mes">
+    <div class="me"><div class="ava" id="ava-avatar"></div><div><button class="btn ghost" data-slot="avatar">foto redonda</button><p class="help" style="margin:8px 0 0">Aparece no topo do site. Use uma foto quadrada, com o rosto no centro.</p></div></div>
+    <div class="me"><div class="ava tall" id="ava-portrait"></div><div><button class="btn ghost" data-slot="portrait">foto do "sobre mim"</button><p class="help" style="margin:8px 0 0">Aparece grande na aba "sobre mim". Fica melhor uma foto em pé.</p></div></div>
+  </div>
+  <input type="file" id="meFile" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
+  <div id="meMsg"></div>
+  <div class="row">
+    <div><label for="pName">Nome completo</label><input id="pName" data-p="name"></div>
+    <div><label for="pRole">Área / profissão</label><input id="pRole" data-p="role" placeholder="Fotógrafa"></div>
+    <div><label for="pCity">Cidade</label><input id="pCity" data-p="city" placeholder="São Paulo"></div>
+    <div><label for="pMail">E-mail de contato</label><input id="pMail" data-p="email" type="email"></div>
+    <div><label for="pIg">Instagram de fotografia</label><input id="pIg" data-p="instagram" placeholder="@usuario"></div>
+    <div><label for="pIg2">Instagram pessoal (opcional)</label><input id="pIg2" data-p="instagram2" placeholder="@usuario"></div>
+    <div><label for="pTk">TikTok (opcional)</label><input id="pTk" data-p="tiktok" placeholder="@usuario"></div>
+    <div><label for="pIn">LinkedIn</label><input id="pIn" data-p="linkedin" placeholder="link do perfil"></div>
+  </div>
+  <label for="pBio">Bio curta (aparece embaixo do nome)</label><textarea id="pBio" data-p="bio" placeholder="Fotografia de shows, retratos e o que acontece entre eles."></textarea>
+  <label for="pStatus">Disponibilidade (opcional, aparece com um pontinho embaixo da bio)</label><input id="pStatus" data-p="status" placeholder="aberta a oportunidades e estágios">
+
+  <h2>Currículo</h2>
+  <label for="cAbout">Sobre mim</label><textarea id="cAbout" data-c="about" style="min-height:130px"></textarea>
+  <label for="cGoal">Objetivo profissional</label><textarea id="cGoal" data-c="goal"></textarea>
+  <h3 class="mono">Seções (projetos, formação, experiência…)</h3>
+  <div id="secs"></div>
+  <button class="btn ghost" id="addSec">+ adicionar seção</button>
+  <h3 class="mono">Competências</h3>
+  <label for="cSkills">Separe por vírgula ou ponto e vírgula</label><textarea id="cSkills" data-c="skills" placeholder="Fotografia; mídias sociais; comunicação digital"></textarea>
+  <h3 class="mono">Idiomas</h3>
+  <label for="cLang">Separe por vírgula ou ponto e vírgula</label><textarea id="cLang" data-c="languages" placeholder="Inglês — avançado"></textarea>
+  <h3 class="mono">Currículo em PDF (opcional)</h3>
+  <div class="pdfrow" id="pdfRow"></div>
+  <input type="file" id="pdfFile" accept="application/pdf" hidden>
+</section>
+</main>
+
+<div class="save" id="save"><span class="mono">Alterações não salvas</span><button class="btn ghost" id="discard">desfazer</button><button class="btn" id="saveBtn">salvar e publicar</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'portfolio-admin';
+let cfg = {}, data = null, sha = null, saved = '', removed = [], branch = 'main';
+
+/* ---------- GitHub ---------- */
+async function gh(path, opts = {}){
+  const r = await fetch('https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + path, {
+    ...opts,
+    headers:{Authorization:'Bearer ' + cfg.token, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(opts.body ? {'Content-Type':'application/json'} : {})}
+  });
+  if(!r.ok){ const e = new Error('GitHub ' + r.status); e.status = r.status; try{ e.detail = (await r.json()).message; }catch(_){} throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const b64utf8 = s => { const b = new TextEncoder().encode(s); let x = ''; for(let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(x); };
+const utf8b64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const putFile = (path, content, message, fileSha) =>
+  gh('/contents/' + enc(path), {method:'PUT', body:JSON.stringify({message, content, branch, ...(fileSha ? {sha:fileSha} : {})})});
+const shaOf = async path => { try{ return (await gh('/contents/' + enc(path) + '?ref=' + encodeURIComponent(branch))).sha; }catch(e){ if(e.status === 404) return null; throw e; } };
+const raw = src => /^https?:/.test(src) ? src : 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + branch + '/' + enc(src);
+const blob64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
+
+function errText(e){
+  if(e.status === 401) return 'Chave inválida ou expirada. Gere uma nova no GitHub.';
+  if(e.status === 403) return 'A chave não tem permissão de escrita (Contents: Read and write) neste repositório.';
+  if(e.status === 404) return 'Repositório não encontrado. Confira o usuário, o nome do repositório e se a chave tem acesso a ele.';
+  if(e.status === 409 || e.status === 422) return 'O site mudou em outro lugar enquanto você editava. Recarregue a página e tente de novo.';
+  if(e.status) return 'Erro do GitHub (' + e.status + ')' + (e.detail ? ': ' + e.detail : '') + '.';
+  return 'Sem conexão com o GitHub. Verifique a internet e tente de novo.';
+}
+function msg(el, text, err){ el.innerHTML = ''; if(!text) return; const d = document.createElement('div'); d.className = 'msg' + (err ? ' err' : ''); d.textContent = text; el.append(d); return d; }
+
+/* ---------- login ---------- */
+function guess(){
+  const h = location.hostname, m = h.match(/^([^.]+)\.github\.io$/i);
+  const seg = location.pathname.split('/').filter(Boolean);
+  const repo = seg.length > 1 || (seg.length === 1 && !/\.html?$/.test(seg[0])) ? seg[0] : (m ? h : '');
+  return {owner: m ? m[1] : '', repo};
+}
+function loadCfg(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(_){ return {}; } }
+function storeCfg(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_){} }
+
+function norm(){
+  data.profile = data.profile || {}; data.photos = data.photos || []; data.cv = data.cv || {};
+  if(!Array.isArray(data.cv.sections)){
+    data.cv.sections = [];
+    if(data.cv.experience && data.cv.experience.length) data.cv.sections.push({title:'Experiência', items:data.cv.experience});
+    if(data.cv.education && data.cv.education.length) data.cv.sections.push({title:'Formação', items:data.cv.education});
+  }
+  delete data.cv.experience; delete data.cv.education;
+  data.cv.sections.forEach(x => { x.items = x.items || []; });
+}
+async function connect(){
+  const info = await gh('');
+  if(!info.permissions || !info.permissions.push){ const e = new Error(); e.status = 403; throw e; }
+  branch = info.default_branch || 'main';
+  try{
+    const f = await gh('/contents/data.json?ref=' + encodeURIComponent(branch));
+    sha = f.sha; data = JSON.parse(utf8b64(f.content));
+  }catch(e){ if(e.status !== 404) throw e; sha = null; data = {}; }
+  norm(); saved = JSON.stringify(data); removed = [];
+  $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false;
+  $('panelSub').textContent = cfg.owner + '/' + cfg.repo;
+  fill(); render();
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  cfg = {owner:$('owner').value.trim(), repo:$('repo').value.trim(), token:$('token').value.trim()};
+  $('loginBtn').disabled = true; msg($('loginMsg'), 'Conectando…');
+  try{ await connect(); storeCfg(); msg($('loginMsg'), ''); }
+  catch(err){ msg($('loginMsg'), errText(err), true); }
+  $('loginBtn').disabled = false;
+};
+$('logout').onclick = () => { try{ localStorage.removeItem(KEY); }catch(_){} location.reload(); };
+
+/* ---------- estado ---------- */
+function dirty(){ $('save').classList.toggle('on', JSON.stringify(data) !== saved || removed.length > 0); }
+function fill(){
+  document.querySelectorAll('[data-p]').forEach(i => { i.value = data.profile[i.dataset.p] || ''; });
+  document.querySelectorAll('[data-c]').forEach(i => { i.value = data.cv[i.dataset.c] || ''; });
+  secs();
+  pdfRow(); ava();
+}
+document.querySelectorAll('[data-p]').forEach(inp => inp.oninput = () => { data.profile[inp.dataset.p] = inp.value.trim(); dirty(); });
+document.querySelectorAll('[data-c]').forEach(inp => inp.oninput = () => { data.cv[inp.dataset.c] = inp.value.trim(); dirty(); });
+
+/* ---------- fotos ---------- */
+function render(){
+  const list = $('list'); list.innerHTML = '';
+  $('cnt').textContent = data.photos.length ? '(' + data.photos.length + ')' : '';
+  $('noPhotos').hidden = data.photos.length > 0;
+  data.photos.forEach((p, i) => {
+    const c = document.createElement('div'); c.className = 'card';
+    const th = document.createElement('div'); th.className = 'th';
+    const img = new Image(); img.loading = 'lazy'; img.alt = ''; img.src = p._local || raw(p.small || p.thumb || p.src); th.append(img);
+    const t = document.createElement('div'); t.className = 'tools';
+    const mk = (label, title, fn, cls) => { const b = document.createElement('button'); b.textContent = label; b.title = title; b.setAttribute('aria-label', title); if(cls) b.className = cls; b.onclick = fn; t.append(b); };
+    mk('←', 'Mover para antes', () => move(i, -1));
+    mk('→', 'Mover para depois', () => move(i, 1));
+    mk('excluir', 'Excluir foto', () => { [p.src, p.thumb, p.small].filter(Boolean).forEach(x => removed.push(x)); data.photos.splice(i, 1); render(); }, 'del mono');
+    c.append(th, t); list.append(c);
+  });
+  dirty();
+}
+function move(i, d){ const j = i + d; if(j < 0 || j >= data.photos.length) return; const a = data.photos; [a[i], a[j]] = [a[j], a[i]]; render(); }
+
+/* ---------- currículo ---------- */
+const btn = (box, label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; if(cls) b.className = cls; b.onclick = fn; box.append(b); };
+function secs(){
+  const box = $('secs'); box.innerHTML = '';
+  const all = data.cv.sections;
+  all.forEach((sec, si) => {
+    const sb = document.createElement('div'); sb.className = 'secbox';
+    const l = document.createElement('label'); l.textContent = 'Título da seção'; l.htmlFor = 'st' + si;
+    const ti = document.createElement('input'); ti.id = 'st' + si; ti.value = sec.title || ''; ti.placeholder = 'Ex.: Projetos e premiações';
+    ti.oninput = () => { sec.title = ti.value; dirty(); };
+    sb.append(l, ti);
+    sec.items.forEach((x, i) => {
+      const e = document.createElement('div'); e.className = 'entry';
+      const row = document.createElement('div'); row.className = 'row';
+      const field = (key, label, ph, area) => {
+        const w = document.createElement('div'); const lb = document.createElement('label'); lb.textContent = label;
+        const inp = document.createElement(area ? 'textarea' : 'input'); inp.value = x[key] || ''; if(ph) inp.placeholder = ph;
+        inp.id = 's' + si + 'i' + i + key; lb.htmlFor = inp.id;
+        inp.oninput = () => { x[key] = inp.value; dirty(); };
+        w.append(lb, inp); return w;
+      };
+      row.append(field('title', 'Título', 'Ex.: Universidade, cargo, prêmio'), field('org', 'Detalhe', 'Ex.: curso, lugar, empresa'), field('period', 'Período', '2024 — hoje'));
+      e.append(row, field('desc', 'Descrição (opcional)', '', true));
+      const t = document.createElement('div'); t.className = 'tools';
+      btn(t, '↑ subir', () => { if(i > 0){ [sec.items[i - 1], sec.items[i]] = [sec.items[i], sec.items[i - 1]]; secs(); dirty(); } });
+      btn(t, '↓ descer', () => { if(i < sec.items.length - 1){ [sec.items[i + 1], sec.items[i]] = [sec.items[i], sec.items[i + 1]]; secs(); dirty(); } });
+      btn(t, 'remover item', () => { sec.items.splice(i, 1); secs(); dirty(); }, 'del');
+      e.append(t); sb.append(e);
+    });
+    const t = document.createElement('div'); t.className = 'tools';
+    btn(t, '+ item', () => { sec.items.push({title:'', org:'', period:'', desc:''}); secs(); dirty(); });
+    btn(t, '↑ seção', () => { if(si > 0){ [all[si - 1], all[si]] = [all[si], all[si - 1]]; secs(); dirty(); } });
+    btn(t, '↓ seção', () => { if(si < all.length - 1){ [all[si + 1], all[si]] = [all[si], all[si + 1]]; secs(); dirty(); } });
+    btn(t, 'remover seção', () => { all.splice(si, 1); secs(); dirty(); }, 'del');
+    sb.append(t); box.append(sb);
+  });
+}
+$('addSec').onclick = () => { data.cv.sections.push({title:'', items:[{title:'', org:'', period:'', desc:''}]}); secs(); dirty(); };
+
+const SLOTS = {avatar:{max:800, name:'perfil'}, portrait:{max:2400, name:'sobre'}};
+function ava(){
+  for(const k in SLOTS){
+    const a = $('ava-' + k); a.innerHTML = '';
+    const local = (data.profile._local || {})[k];
+    const src = local || (data.profile[k] && raw(data.profile[k])) || (k === 'avatar' && data.profile.portrait && raw(data.profile.portrait));
+    if(src){ const i = new Image(); i.src = src; i.alt = ''; a.append(i); }
+    else a.textContent = (data.profile.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  }
+}
+let slot = null, sending = 0;
+document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slot = b.dataset.slot; $('meFile').click(); });
+$('meFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f || !slot) return;
+  const k = slot, cfgS = SLOTS[k];
+  const m = msg($('meMsg'), 'Enviando foto…');
+  sending++; $('saveBtn').disabled = true;
+  try{
+    const p = await prepare(f, cfgS.max);
+    const src = 'me/' + cfgS.name + '-' + stamp() + '.jpg';
+    await putFile(src, p.b64, 'Atualiza foto (' + cfgS.name + ')');
+    if(data.profile[k]) removed.push(data.profile[k]);
+    data.profile[k] = src; data.profile._local = {...(data.profile._local || {}), [k]: p.url};
+    ava(); dirty();
+    msg($('meMsg'), 'Foto enviada. Clique em "salvar e publicar" para aparecer no site.');
+  }catch(err){ m.textContent = err.message === 'formato' ? 'Formato não suportado neste navegador. Tente JPG.' : errText(err); m.classList.add('err'); }
+  sending--; if(!sending) $('saveBtn').disabled = false;
+};
+
+function pdfRow(){
+  const r = $('pdfRow'); r.innerHTML = '';
+  const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = data.cv.pdf ? 'trocar pdf' : 'enviar pdf'; b.onclick = () => $('pdfFile').click(); r.append(b);
+  if(data.cv.pdf){
+    const a = document.createElement('a'); a.href = raw(data.cv.pdf); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver PDF atual ↗'; r.append(a);
+    const x = document.createElement('button'); x.className = 'link'; x.textContent = 'Remover'; x.onclick = () => { if(!removed.includes('cv.pdf')) removed.push('cv.pdf'); delete data.cv.pdf; delete data.cv.pdfv; pdfRow(); dirty(); }; r.append(x);
+  }
+}
+$('pdfFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  if(f.size > 20e6){ msg($('upMsg'), 'O PDF passa de 20 MB. Exporte uma versão menor.', true); return; }
+  const m = msg($('pdfRow').appendChild(document.createElement('div')), 'Enviando PDF…');
+  try{
+    await putFile('cv.pdf', await blob64(f), 'Atualiza currículo (PDF)', await shaOf('cv.pdf'));
+    removed = removed.filter(x => x !== 'cv.pdf');
+    data.cv.pdf = 'cv.pdf'; data.cv.pdfv = Date.now();
+    pdfRow(); dirty();
+    msg($('pdfRow').appendChild(document.createElement('div')), 'PDF enviado. Clique em "Salvar e publicar" para colocar o botão no site.');
+  }catch(err){ m.textContent = errText(err); m.classList.add('err'); }
+};
+
+/* ---------- salvar ---------- */
+const clean = () => JSON.stringify({profile:(({_local, ...p}) => p)(data.profile), cv:data.cv, photos:data.photos.map(({_local, ...p}) => p)}, null, 2) + '\n';
+async function saveData(message){ const r = await putFile('data.json', b64utf8(clean()), message, sha); sha = r.content.sha; }
+
+$('saveBtn').onclick = async () => {
+  if(busy || sending){ msg($('upMsg'), 'Aguarde o envio das fotos terminar.', true); return; }
+  const b = $('saveBtn'); b.disabled = true; msg($('upMsg'), 'Salvando…'); $('upMsg').scrollIntoView({block:'nearest'});
+  /* guarda exatamente o que está sendo salvo: mudanças feitas durante o salvamento continuam pendentes */
+  const snap = JSON.stringify(data), gone = removed.slice();
+  try{
+    await saveData('Atualiza site');
+    saved = snap;
+    for(const src of gone){
+      const s = await shaOf(src);
+      if(s) await gh('/contents/' + enc(src), {method:'DELETE', body:JSON.stringify({message:'Remove ' + src, sha:s, branch})});
+      removed = removed.filter(x => x !== src);
+    }
+    dirty();
+    msg($('upMsg'), 'Salvo! O site atualiza em cerca de 1 minuto.');
+  }catch(e){ dirty(); msg($('upMsg'), errText(e), true); }
+  b.disabled = !!sending;
+};
+$('discard').onclick = () => { data = JSON.parse(saved); norm(); removed = []; fill(); render(); };
+
+/* ---------- upload de fotos ---------- */
+/* A foto original é guardada intacta (mesmos pixels, mesma qualidade).
+   Só a localização GPS escondida no arquivo é apagada.
+   Uma cópia menor é criada apenas para a miniatura da grade. */
+const THUMB = 1600, SMALL = 800, BIG = 40e6;
+function loadImg(file){
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image();
+    i.onload = () => res({img:i, url:u}); i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('formato')); }; i.src = u; });
+}
+/* redução em etapas, com suavização alta, para a miniatura ficar nítida */
+function scaled(img, max){
+  let w = img.naturalWidth, h = img.naturalHeight, src = img;
+  const s = Math.min(1, max / Math.max(w, h)), tw = Math.round(w * s), th = Math.round(h * s);
+  while(w / 2 >= tw && h / 2 >= th){
+    const c = document.createElement('canvas'); c.width = Math.round(w / 2); c.height = Math.round(h / 2);
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+    src = c; w = c.width; h = c.height;
+  }
+  const c = document.createElement('canvas'); c.width = tw; c.height = th;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = '#000'; x.fillRect(0, 0, tw, th); x.drawImage(src, 0, 0, tw, th);
+  return c;
+}
+const toBlob = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+/* usada nas fotos do perfil (redonda e sobre mim) */
+async function prepare(file, max = 2400){
+  const {img, url} = await loadImg(file);
+  const c = scaled(img, max);
+  return {w:c.width, h:c.height, b64: await blob64(await toBlob(c, 0.92)), url};
+}
+/* apaga GPS do EXIF e remove o bloco XMP, sem recomprimir a imagem */
+function scrub(buf){
+  const b = new Uint8Array(buf), v = new DataView(b.buffer);
+  if(b.length < 4 || v.getUint16(0) !== 0xFFD8) return b;
+  const keep = [b.subarray(0, 2)]; let i = 2;
+  while(i + 4 <= b.length && b[i] === 0xFF){
+    const m = b[i + 1];
+    if(m === 0xDA || m === 0xD9) break;
+    const len = v.getUint16(i + 2), end = i + 2 + len;
+    if(end > b.length) break;
+    const head = String.fromCharCode(...b.subarray(i + 4, Math.min(i + 33, end)));
+    if(m === 0xE1 && head.startsWith('http://ns.adobe.com/')){ i = end; continue; }
+    if(m === 0xE1 && head.startsWith('Exif\0')){
+      const t = i + 10, le = v.getUint16(t) === 0x4949;
+      const g16 = o => v.getUint16(t + o, le), g32 = o => v.getUint32(t + o, le), ok = (o, n) => t + o + n <= end;
+      const sz = {1:1, 2:1, 3:2, 4:4, 5:8, 6:1, 7:1, 8:2, 9:4, 10:8, 11:4, 12:8};
+      try{
+        const ifd0 = g32(4), n = ok(ifd0, 2) ? g16(ifd0) : 0;
+        for(let k = 0; k < n; k++){
+          const e = ifd0 + 2 + k * 12;
+          if(!ok(e, 12) || g16(e) !== 0x8825) continue;
+          const gps = g32(e + 8); if(!ok(gps, 2)) continue;
+          const gn = g16(gps);
+          for(let j = 0; j < gn; j++){
+            const ge = gps + 2 + j * 12; if(!ok(ge, 12)) break;
+            const size = (sz[g16(ge + 2)] || 1) * g32(ge + 4);
+            if(size > 4){ const off = g32(ge + 8); if(ok(off, size)) b.fill(0, t + off, t + off + size); }
+            b.fill(0, t + ge, t + ge + 12);
+          }
+          b.fill(0, t + gps, t + gps + 2);
+        }
+      }catch(_){}
+    }
+    keep.push(b.subarray(i, end)); i = end;
+  }
+  keep.push(b.subarray(i));
+  const out = new Uint8Array(keep.reduce((n, x) => n + x.length, 0)); let o = 0;
+  for(const x of keep){ out.set(x, o); o += x.length; }
+  return out;
+}
+async function original(file){
+  const jpg = file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
+  const png = file.type === 'image/png' || /\.png$/i.test(file.name);
+  const webp = file.type === 'image/webp' || /\.webp$/i.test(file.name);
+  if(jpg) return {blob:new Blob([scrub(await file.arrayBuffer())], {type:'image/jpeg'}), ext:'jpg'};
+  if(png || webp) return {blob:file, ext: png ? 'png' : 'webp'};
+  return null; /* HEIC e outros: convertidos em JPEG de alta qualidade */
+}
+async function preparePhoto(file){
+  const {img, url} = await loadImg(file);
+  let w = img.naturalWidth, h = img.naturalHeight;
+  let orig = await original(file);
+  if(!orig){
+    /* limite de área do canvas em celulares: ~16 megapixels */
+    const cap = Math.min(Math.max(w, h), Math.floor(Math.sqrt(16e6 * Math.max(w, h) / Math.min(w, h))));
+    const c = scaled(img, cap), b = await toBlob(c, 0.95);
+    if(!b) throw new Error('formato');
+    orig = {blob:b, ext:'jpg'}; w = c.width; h = c.height;
+  }
+  const thumb = Math.max(w, h) > THUMB ? await toBlob(scaled(img, THUMB), 0.9) : null;
+  const small = Math.max(w, h) > SMALL ? await toBlob(scaled(img, SMALL), 0.86) : null;
+  return {w, h, url, orig, thumb, small};
+}
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0');
+  return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()); };
+
+let busy = false;
+async function upload(files){
+  files = [...files].filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
+  if(!files.length || busy) return;
+  if(removed.length || JSON.stringify(data) !== saved){ msg($('upMsg'), 'Salve ou desfaça as alterações antes de adicionar fotos.', true); return; }
+  busy = true;
+  const box = $('upMsg'); box.innerHTML = '';
+  const m = document.createElement('div'); m.className = 'msg'; const t = document.createElement('div'); const bar = document.createElement('div'); bar.className = 'bar'; const fillb = document.createElement('i'); bar.append(fillb); m.append(t, bar); box.append(m);
+  const added = [], fails = [];
+  for(let i = 0; i < files.length; i++){
+    const f = files[i];
+    t.textContent = 'Enviando ' + (i + 1) + ' de ' + files.length + '… (fotos grandes podem levar alguns segundos)';
+    fillb.style.width = (i / files.length * 100) + '%';
+    try{
+      if(f.size > BIG){ fails.push(f.name + ': passa de 40 MB, o limite do GitHub para envio pelo site.'); continue; }
+      const p = await preparePhoto(f);
+      const base = stamp() + '-' + Math.random().toString(36).slice(2, 7);
+      const src = 'photos/' + base + '.' + p.orig.ext;
+      await putFile(src, await blob64(p.orig.blob), 'Adiciona ' + src);
+      const item = {src, w:p.w, h:p.h, added:new Date().toISOString(), _local:p.url};
+      /* cópias leves para a grade; se falharem, a foto original continua valendo */
+      for(const [key, blob, name] of [['thumb', p.thumb, base + '.jpg'], ['small', p.small, base + '-p.jpg']]){
+        if(!blob) continue;
+        try{ await putFile('photos/mini/' + name, await blob64(blob), 'Miniatura ' + name); item[key] = 'photos/mini/' + name; }
+        catch(e){ if(e.status === 401 || e.status === 403) throw e; }
+      }
+      added.push(item);
+    }catch(e){
+      if(e.message === 'formato') fails.push(f.name + ' (formato não suportado neste navegador, tente JPG)');
+      else { fails.push(f.name + ': ' + errText(e)); if(e.status === 401 || e.status === 403) break; }
+    }
+  }
+  if(added.length){
+    data.photos = added.reverse().concat(data.photos);
+    try{ await saveData('Adiciona ' + added.length + ' foto(s)'); saved = JSON.stringify(data); }
+    catch(e){ fails.push('Galeria: ' + errText(e)); }
+    render();
+  }
+  m.remove();
+  const ok = added.length ? added.length + ' foto(s) publicada(s) na qualidade original. O site atualiza em cerca de 1 minuto.' : '';
+  msg(box, [ok, ...fails].filter(Boolean).join('\n'), fails.length > 0);
+  busy = false; $('file').value = '';
+}
+
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+drop.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('file').click(); } };
+$('file').onchange = e => upload(e.target.files);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upload(e.dataTransfer.files); };
+addEventListener('beforeunload', e => { if(busy || $('save').classList.contains('on')){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- início ---------- */
+(async () => {
+  cfg = loadCfg();
+  if(cfg.token && cfg.owner && cfg.repo){
+    try{ await connect(); return; }catch(e){ msg($('loginMsg'), errText(e), true); }
+  }
+  const g = guess();
+  $('owner').value = cfg.owner || g.owner; $('repo').value = cfg.repo || g.repo;
+  $('login').hidden = false; $('logout').hidden = true;
+})();
+}
+</script>
+</body>
+</html>

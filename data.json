@@ -1,0 +1,74 @@
+{
+  "profile": {
+    "name": "Isabella Silva",
+    "role": "Publicidade e Fotografia",
+    "city": "Rio de Janeiro",
+    "bio": "Fotógrafa e estudante de Publicidade. 1º lugar no CineUVA 2025, categoria Videoclipe.",
+    "email": "isolasphotography@gmail.com",
+    "instagram": "@isolasphotography",
+    "linkedin": "https://www.linkedin.com/in/isabella-silva-856a53309/",
+    "avatar": "me/perfil.jpg",
+    "portrait": "me/sobre.jpg",
+    "status": "aberta a oportunidades e estágios"
+  },
+  "cv": {
+    "about": "Graduanda em Publicidade na Universidade Veiga de Almeida e fotógrafa, com formação complementar em fotografia e inglês, incluindo estudos na International House London. Possui conhecimentos em marketing de mídias sociais, comunicação digital e Microsoft Office.",
+    "goal": "Oportunidades profissionais e de estágio em diferentes áreas, com disposição para aprender e aplicar conhecimentos em comunicação, fotografia e mídias sociais.",
+    "sections": [
+      {
+        "title": "Projetos e premiações",
+        "items": [
+          {
+            "title": "CineUVA — 1º lugar na categoria Videoclipe",
+            "org": "V Mostra Competitiva de Cinema e Audiovisual · Universidade Veiga de Almeida",
+            "period": "Dez. 2025",
+            "desc": ""
+          }
+        ]
+      },
+      {
+        "title": "Formação acadêmica",
+        "items": [
+          {
+            "title": "Universidade Veiga de Almeida",
+            "org": "Graduação em Publicidade",
+            "period": "Em andamento",
+            "desc": ""
+          },
+          {
+            "title": "Fundação Bradesco",
+            "org": "Formação escolar",
+            "period": "2012 — 2024",
+            "desc": ""
+          }
+        ]
+      },
+      {
+        "title": "Formação complementar",
+        "items": [
+          {
+            "title": "International House London — Reino Unido",
+            "org": "Curso de inglês",
+            "period": "2026",
+            "desc": ""
+          },
+          {
+            "title": "Phosgraphein",
+            "org": "Curso de fotografia",
+            "period": "2026",
+            "desc": ""
+          },
+          {
+            "title": "Yes! Idiomas",
+            "org": "Curso de inglês como segundo idioma",
+            "period": "2018 — 2023",
+            "desc": ""
+          }
+        ]
+      }
+    ],
+    "skills": "Fotografia; Mídias sociais; Marketing de mídias sociais; Comunicação digital; Microsoft Office; Ensino de inglês",
+    "languages": "Inglês — intermediário a avançado"
+  },
+  "photos": []
+}

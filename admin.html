@@ -168,7 +168,7 @@ button:focus-visible,.drop:focus-visible{outline:2px solid var(--blue-hi);outlin
 {
 const $ = id => document.getElementById(id);
 const KEY = 'portfolio-admin';
-let cfg = {}, data = null, sha = null, saved = '', removed = [], branch = 'main';
+let cfg = {}, data = null, sha = null, saved = '', removed = [], pending = [], branch = 'main';
 
 /* ---------- GitHub ---------- */
 async function ghAt(repo, path, opts = {}){
@@ -192,11 +192,26 @@ const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const STORE = 'fotos-', CAP = 900e6;
 let stores = [], storesReady = Promise.resolve();
 const loc = p => { const m = /^\/([^/]+)\/(.+)$/.exec(p); if(!m) return {repo:cfg.repo, path:p, br:branch}; const st = stores.find(x => x.name === m[1]); return {repo:m[1], path:m[2], br:st ? st.branch : 'main'}; };
-const putFile = (path, content, message, fileSha) => { const l = loc(path);
-  return ghAt(l.repo, '/contents/' + enc(l.path), {method:'PUT', body:JSON.stringify({message, content, branch:l.br, ...(fileSha ? {sha:fileSha} : {})})}); };
-const shaOf = async path => { const l = loc(path); try{ return (await ghAt(l.repo, '/contents/' + enc(l.path) + '?ref=' + encodeURIComponent(l.br))).sha; }catch(e){ if(e.status === 404) return null; throw e; } };
-const delFile = async path => { const s = await shaOf(path); if(!s) return; const l = loc(path);
-  await ghAt(l.repo, '/contents/' + enc(l.path), {method:'DELETE', body:JSON.stringify({message:'Remove ' + l.path, sha:s, branch:l.br})}); };
+/* ---------- gravar ----------
+   Tudo o que muda de uma vez vira uma única gravação (commit) por repositório.
+   Assim o GitHub publica o site uma vez só, mesmo com dezenas de fotos. */
+const blobOf = async (repo, content, encoding = 'base64') => (await ghAt(repo, '/git/blobs', {method:'POST', body:JSON.stringify({content, encoding})})).sha;
+/* changes: {path, sha} grava o arquivo; {path, sha:null} apaga.
+   check: {path, sha} precisa continuar igual no GitHub, senão alguém mexeu em outro lugar. */
+async function commit(repo, br, changes, message, check){
+  for(let tries = 0; ; tries++){
+    const head = (await ghAt(repo, '/git/ref/heads/' + enc(br))).object.sha;
+    const base = (await ghAt(repo, '/git/commits/' + head)).tree.sha;
+    const have = new Map(((await ghAt(repo, '/git/trees/' + base + '?recursive=1')).tree || []).filter(f => f.type === 'blob').map(f => [f.path, f.sha]));
+    if(check && (have.get(check.path) || null) !== (check.sha || null)){ const e = new Error('conflito'); e.status = 409; throw e; }
+    const tree = changes.filter(c => c.sha ? have.get(c.path) !== c.sha : have.has(c.path)).map(c => ({path:c.path, mode:'100644', type:'blob', sha:c.sha}));
+    if(!tree.length) return;
+    const t = await ghAt(repo, '/git/trees', {method:'POST', body:JSON.stringify({base_tree:base, tree})});
+    const c = await ghAt(repo, '/git/commits', {method:'POST', body:JSON.stringify({message, tree:t.sha, parents:[head]})});
+    try{ await ghAt(repo, '/git/refs/heads/' + enc(br), {method:'PATCH', body:JSON.stringify({sha:c.sha})}); return; }
+    catch(e){ if(e.status !== 422 || tries >= 2) throw e; }
+  }
+}
 const raw = src => { if(/^https?:/.test(src)) return src; const l = loc(src); return 'https://raw.githubusercontent.com/' + cfg.owner + '/' + l.repo + '/' + l.br + '/' + enc(l.path); };
 const gb = n => (n / 1e9).toFixed(1).replace('.', ',') + ' GB';
 async function findStores(){
@@ -260,7 +275,7 @@ async function connect(){
     const f = await gh('/contents/data.json?ref=' + encodeURIComponent(branch));
     sha = f.sha; data = JSON.parse(utf8b64(f.content));
   }catch(e){ if(e.status !== 404) throw e; sha = null; data = {}; }
-  norm(); saved = JSON.stringify(data); removed = [];
+  norm(); saved = JSON.stringify(data); removed = []; pending = [];
   $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false;
   $('panelSub').textContent = cfg.owner + '/' + cfg.repo;
   fill(); render();
@@ -363,16 +378,17 @@ document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slot =
 $('meFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f || !slot) return;
   const k = slot, cfgS = SLOTS[k];
-  const m = msg($('meMsg'), 'Enviando foto…');
+  const m = msg($('meMsg'), 'Preparando foto…');
   sending++; $('saveBtn').disabled = true;
   try{
     const p = await prepare(f, cfgS.max);
     const src = 'me/' + cfgS.name + '-' + stamp() + '.jpg';
-    await putFile(src, p.b64, 'Atualiza foto (' + cfgS.name + ')');
-    if(data.profile[k]) removed.push(data.profile[k]);
+    const old = data.profile[k], was = pending.findIndex(x => x.path === old);
+    if(was >= 0) pending.splice(was, 1); else if(old) removed.push(old);
+    pending.push({path:src, b64:p.b64});
     data.profile[k] = src; data.profile._local = {...(data.profile._local || {}), [k]: p.url};
     ava(); dirty();
-    msg($('meMsg'), 'Foto enviada. Clique em "salvar e publicar" para aparecer no site.');
+    msg($('meMsg'), 'Foto pronta. Clique em "salvar e publicar" para aparecer no site.');
   }catch(err){ m.textContent = err.message === 'formato' ? badFile(f).replace(/^./, c => c.toUpperCase()) : errText(err); m.classList.add('err'); }
   sending--; if(!sending) $('saveBtn').disabled = false;
 };
@@ -381,46 +397,53 @@ function pdfRow(){
   const r = $('pdfRow'); r.innerHTML = '';
   const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = data.cv.pdf ? 'trocar pdf' : 'enviar pdf'; b.onclick = () => $('pdfFile').click(); r.append(b);
   if(data.cv.pdf){
-    const a = document.createElement('a'); a.href = raw(data.cv.pdf); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver PDF atual ↗'; r.append(a);
-    const x = document.createElement('button'); x.className = 'link'; x.textContent = 'Remover'; x.onclick = () => { if(!removed.includes('cv.pdf')) removed.push('cv.pdf'); delete data.cv.pdf; delete data.cv.pdfv; pdfRow(); dirty(); }; r.append(x);
+    const a = document.createElement('a'); a.hidden = pending.some(x => x.path === 'cv.pdf'); a.href = raw(data.cv.pdf); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver PDF atual ↗'; r.append(a);
+    const x = document.createElement('button'); x.className = 'link'; x.textContent = 'Remover'; x.onclick = () => { pending = pending.filter(x => x.path !== 'cv.pdf'); if(!removed.includes('cv.pdf')) removed.push('cv.pdf'); delete data.cv.pdf; delete data.cv.pdfv; pdfRow(); dirty(); }; r.append(x);
   }
 }
 $('pdfFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
   if(f.size > 20e6){ msg($('upMsg'), 'O PDF passa de 20 MB. Exporte uma versão menor.', true); return; }
-  const m = msg($('pdfRow').appendChild(document.createElement('div')), 'Enviando PDF…');
+  const m = msg($('pdfRow').appendChild(document.createElement('div')), 'Preparando PDF…');
   try{
-    await putFile('cv.pdf', await blob64(f), 'Atualiza currículo (PDF)', await shaOf('cv.pdf'));
+    const b64 = await blob64(f);
+    pending = pending.filter(x => x.path !== 'cv.pdf').concat({path:'cv.pdf', b64});
     removed = removed.filter(x => x !== 'cv.pdf');
     data.cv.pdf = 'cv.pdf'; data.cv.pdfv = Date.now();
     pdfRow(); dirty();
-    msg($('pdfRow').appendChild(document.createElement('div')), 'PDF enviado. Clique em "Salvar e publicar" para colocar o botão no site.');
+    msg($('pdfRow').appendChild(document.createElement('div')), 'PDF pronto. Clique em "salvar e publicar" para colocar o link no site.');
   }catch(err){ m.textContent = errText(err); m.classList.add('err'); }
 };
 
 /* ---------- salvar ---------- */
 const clean = () => JSON.stringify({profile:(({_local, ...p}) => p)(data.profile), cv:data.cv, photos:data.photos.map(({_local, ...p}) => p)}, null, 2) + '\n';
-async function saveData(message){ const r = await putFile('data.json', b64utf8(clean()), message, sha); sha = r.content.sha; }
-
 $('saveBtn').onclick = async () => {
   if(busy || sending){ msg($('upMsg'), 'Aguarde o envio das fotos terminar.', true); return; }
   const b = $('saveBtn'); b.disabled = true; msg($('upMsg'), 'Salvando…'); $('upMsg').scrollIntoView({block:'nearest'});
   /* guarda exatamente o que está sendo salvo: mudanças feitas durante o salvamento continuam pendentes */
-  const snap = JSON.stringify(data), gone = removed.slice();
+  const snap = JSON.stringify(data), text = clean(), gone = removed.slice(), files = pending.slice();
   try{
-    await saveData('Atualiza site');
-    saved = snap;
-    for(const src of gone){
-      await delFile(src);
-      removed = removed.filter(x => x !== src);
+    const changes = [];
+    for(const f of files) changes.push({path:f.path, sha:await blobOf(cfg.repo, f.b64)});
+    const dsha = await blobOf(cfg.repo, b64utf8(text));
+    const here = gone.filter(x => x[0] !== '/');
+    await commit(cfg.repo, branch, changes.concat({path:'data.json', sha:dsha}, here.map(x => ({path:x, sha:null}))), 'Atualiza site', {path:'data.json', sha});
+    sha = dsha; saved = snap;
+    pending = pending.filter(x => !files.includes(x)); removed = removed.filter(x => !here.includes(x));
+    /* fotos originais apagadas: uma gravação por repositório de fotos */
+    const byRepo = new Map();
+    for(const x of gone) if(x[0] === '/'){ const l = loc(x); if(!byRepo.has(l.repo)) byRepo.set(l.repo, {br:l.br, list:[]}); byRepo.get(l.repo).list.push(x); }
+    for(const [repo, g] of byRepo){
+      await commit(repo, g.br, g.list.map(x => ({path:loc(x).path, sha:null})), 'Remove ' + g.list.length + ' foto(s)');
+      removed = removed.filter(x => !g.list.includes(x));
     }
     dirty();
-    if(gone.some(x => x[0] === '/')) storesReady = findStores().catch(() => {});
-    msg($('upMsg'), 'Salvo! O site atualiza em poucos minutos.');
+    if(byRepo.size) storesReady = findStores().catch(() => {});
+    msg($('upMsg'), 'Salvo! O site atualiza em 1 a 2 minutos.');
   }catch(e){ dirty(); msg($('upMsg'), errText(e), true); }
   b.disabled = !!sending;
 };
-$('discard').onclick = () => { data = JSON.parse(saved); norm(); removed = []; fill(); render(); };
+$('discard').onclick = () => { data = JSON.parse(saved); norm(); removed = []; pending = []; fill(); render(); };
 
 /* ---------- upload de fotos ---------- */
 /* A foto original é guardada intacta (mesmos pixels, mesma qualidade).
@@ -530,7 +553,7 @@ async function upload(files){
   await storesReady;
   const box = $('upMsg'); box.innerHTML = '';
   const m = document.createElement('div'); m.className = 'msg'; const t = document.createElement('div'); const bar = document.createElement('div'); bar.className = 'bar'; const fillb = document.createElement('i'); bar.append(fillb); m.append(t, bar); box.append(m);
-  const added = [], fails = [];
+  const added = [], fails = [], mini = [], origs = new Map();
   for(let i = 0; i < files.length; i++){
     const f = files[i];
     t.textContent = 'Enviando ' + (i + 1) + ' de ' + files.length + '… (fotos grandes podem levar alguns segundos)';
@@ -538,36 +561,58 @@ async function upload(files){
     try{
       if(f.size > BIG){ fails.push(f.name + ': passa de 40 MB, o limite do GitHub para envio pelo site.'); continue; }
       const p = await preparePhoto(f);
-      const base = stamp() + '-' + Math.random().toString(36).slice(2, 7);
+      const base = stamp() + '-' + Math.random().toString(36).slice(2, 7), name = base + '.' + p.orig.ext;
       const st = pickStore(p.orig.blob.size);
       if(!st && stores.length){ fails.push(f.name + ': o espaço das fotos acabou. Crie no GitHub um repositório público chamado "' + STORE + (stores.length + 1) + '" (com README), ligue o Pages nele (Settings → Pages → Branch main) e recarregue esta página.'); continue; }
-      const src = st ? '/' + st.name + '/' + base + '.' + p.orig.ext : 'photos/' + base + '.' + p.orig.ext;
-      if(st && !st.nojekyll){ st.nojekyll = true; try{ await putFile('/' + st.name + '/.nojekyll', '', 'Publica os arquivos como estão'); }catch(_){} }
-      try{ await putFile(src, await blob64(p.orig.blob), 'Adiciona ' + base); }
+      const src = st ? '/' + st.name + '/' + name : 'photos/' + name;
+      let osha;
+      try{ osha = await blobOf(st ? st.name : cfg.repo, await blob64(p.orig.blob)); }
       catch(e){ if(st && (e.status === 403 || e.status === 404)){ e.store = st.name; } throw e; }
-      if(st){ st.used += p.orig.blob.size; space(); }
       const item = {src, w:p.w, h:p.h, added:new Date().toISOString(), _local:p.url};
       /* cópias leves para a grade; se falharem, a foto original continua valendo */
-      for(const [key, blob, name] of [['thumb', p.thumb, base + '.jpg'], ['small', p.small, base + '-p.jpg']]){
+      const light = [];
+      for(const [key, blob, file] of [['thumb', p.thumb, base + '.jpg'], ['small', p.small, base + '-p.jpg']]){
         if(!blob) continue;
-        try{ await putFile('photos/mini/' + name, await blob64(blob), 'Miniatura ' + name); item[key] = 'photos/mini/' + name; }
+        try{ light.push({path:'photos/mini/' + file, sha:await blobOf(cfg.repo, await blob64(blob))}); item[key] = 'photos/mini/' + file; }
         catch(e){ if(e.status === 401 || e.status === 403) throw e; }
       }
-      added.push(item);
+      if(st){ st.used += p.orig.blob.size; space(); if(!origs.has(st)) origs.set(st, []); origs.get(st).push({path:name, sha:osha}); }
+      else mini.push({path:src, sha:osha});
+      mini.push(...light); added.push(item);
     }catch(e){
       if(e.message === 'formato') fails.push(f.name + ': ' + badFile(f));
       else if(e.store){ fails.push('A chave não tem acesso ao repositório "' + e.store + '". Gere uma chave nova com Repository access: All repositories.'); break; }
       else { fails.push(f.name + ': ' + errText(e)); if(e.status === 401 || e.status === 403) break; }
     }
   }
+  let count = 0;
   if(added.length){
-    data.photos = added.reverse().concat(data.photos);
-    try{ await saveData('Adiciona ' + added.length + ' foto(s)'); saved = JSON.stringify(data); }
-    catch(e){ fails.push('Galeria: ' + errText(e)); }
+    /* publica tudo de uma vez: uma gravação por repositório de fotos e uma no site */
+    t.textContent = 'Publicando ' + added.length + ' foto(s)…'; fillb.style.width = '100%';
+    const before = data.photos, done = [];
+    try{
+      for(const [st, list] of origs){
+        try{
+          if(!st.nojekyll) list.push({path:'.nojekyll', sha:await blobOf(st.name, '', 'utf-8')});
+          await commit(st.name, st.branch, list, 'Adiciona ' + list.filter(x => x.path !== '.nojekyll').length + ' foto(s)');
+        }catch(e){ if(e.status === 403 || e.status === 404) e.store = st.name; throw e; }
+        st.nojekyll = true; done.push([st, list]);
+      }
+      data.photos = added.slice().reverse().concat(before);
+      const dsha = await blobOf(cfg.repo, b64utf8(clean()));
+      await commit(cfg.repo, branch, mini.concat({path:'data.json', sha:dsha}), 'Adiciona ' + added.length + ' foto(s)', {path:'data.json', sha});
+      sha = dsha; saved = JSON.stringify(data); count = added.length;
+    }catch(e){
+      data.photos = before;
+      fails.push(e.store ? 'A chave não tem acesso ao repositório "' + e.store + '". Gere uma chave nova com Repository access: All repositories.' : 'Nenhuma foto foi publicada. ' + errText(e));
+      /* desfaz o que já tinha sido guardado, para não ocupar espaço à toa */
+      for(const [st, list] of done){ try{ await commit(st.name, st.branch, list.filter(x => x.path !== '.nojekyll').map(x => ({path:x.path, sha:null})), 'Desfaz envio'); }catch(_){} }
+      storesReady = findStores().catch(() => {});
+    }
     render();
   }
   m.remove();
-  const ok = added.length ? added.length + ' foto(s) publicada(s) na qualidade original. Elas aparecem no site em poucos minutos.' : '';
+  const ok = count ? count + ' foto(s) publicada(s) na qualidade original. Elas aparecem no site em 1 a 2 minutos.' : '';
   msg(box, [ok, ...fails].filter(Boolean).join('\n'), fails.length > 0);
   busy = false; $('file').value = '';
 }

@@ -373,7 +373,7 @@ $('meFile').onchange = async e => {
     data.profile[k] = src; data.profile._local = {...(data.profile._local || {}), [k]: p.url};
     ava(); dirty();
     msg($('meMsg'), 'Foto enviada. Clique em "salvar e publicar" para aparecer no site.');
-  }catch(err){ m.textContent = err.message === 'formato' ? 'Formato não suportado neste navegador. Tente JPG.' : errText(err); m.classList.add('err'); }
+  }catch(err){ m.textContent = err.message === 'formato' ? badFile(f).replace(/^./, c => c.toUpperCase()) : errText(err); m.classList.add('err'); }
   sending--; if(!sending) $('saveBtn').disabled = false;
 };
 
@@ -427,6 +427,7 @@ $('discard').onclick = () => { data = JSON.parse(saved); norm(); removed = []; f
    Só a localização GPS escondida no arquivo é apagada.
    Uma cópia menor é criada apenas para a miniatura da grade. */
 const THUMB = 1600, SMALL = 800, BIG = 40e6;
+const badFile = f => /\.hei[cf]$/i.test(f.name) || /hei[cf]/i.test(f.type) ? 'este navegador não abre fotos HEIC. Exporte a foto em JPG e envie de novo.' : 'não consegui abrir esta foto. O arquivo pode estar danificado: exporte de novo e tente outra vez.';
 function loadImg(file){
   return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image();
     i.onload = () => res({img:i, url:u}); i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('formato')); }; i.src = u; });
@@ -519,8 +520,10 @@ const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0');
 
 let busy = false;
 async function upload(files){
-  files = [...files].filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
-  if(!files.length || busy) return;
+  const all = [...files];
+  files = all.filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
+  if(busy) return;
+  if(!files.length){ if(all.length) msg($('upMsg'), 'Esse arquivo não é uma foto. Envie JPG, PNG, WebP ou HEIC.', true); return; }
   if(removed.length || JSON.stringify(data) !== saved){ msg($('upMsg'), 'Salve ou desfaça as alterações antes de adicionar fotos.', true); return; }
   if(!storesReady){ msg($('upMsg'), 'Não consegui conferir o espaço das fotos. Recarregue a página e tente de novo.', true); return; }
   busy = true;
@@ -552,7 +555,7 @@ async function upload(files){
       }
       added.push(item);
     }catch(e){
-      if(e.message === 'formato') fails.push(f.name + ' (formato não suportado neste navegador, tente JPG)');
+      if(e.message === 'formato') fails.push(f.name + ': ' + badFile(f));
       else if(e.store){ fails.push('A chave não tem acesso ao repositório "' + e.store + '". Gere uma chave nova com Repository access: All repositories.'); break; }
       else { fails.push(f.name + ': ' + errText(e)); if(e.status === 401 || e.status === 403) break; }
     }

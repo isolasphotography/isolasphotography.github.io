@@ -3,7 +3,7 @@
     "name": "Isabella Silva",
     "role": "Publicidade e Fotografia",
     "city": "Rio de Janeiro",
-    "bio": "Fotógrafa e estudante de Publicidade. 1º lugar no CineUVA 2025, categoria Videoclipe. TESTE-BIO",
+    "bio": "Fotógrafa e estudante de Publicidade. 1º lugar no CineUVA 2025, categoria Videoclipe.",
     "email": "isolasphotography@gmail.com",
     "instagram": "@isolasphotography",
     "linkedin": "https://www.linkedin.com/in/isabella-silva-856a53309/",
@@ -70,126 +70,5 @@
     "skills": "Fotografia; Mídias sociais; Marketing de mídias sociais; Comunicação digital; Microsoft Office; Ensino de inglês",
     "languages": "Inglês — intermediário a avançado"
   },
-  "photos": [
-    {
-      "src": "/fotos-1/20261216-210517-4cu4i.jpg",
-      "w": 2400,
-      "h": 1600,
-      "added": "2026-12-16T21:05:18.254Z",
-      "thumb": "photos/mini/20261216-210517-4cu4i.jpg",
-      "small": "photos/mini/20261216-210517-4cu4i-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210521-oqldi.jpg",
-      "w": 1600,
-      "h": 2400,
-      "added": "2026-12-16T21:05:21.977Z",
-      "thumb": "photos/mini/20261216-210521-oqldi.jpg",
-      "small": "photos/mini/20261216-210521-oqldi-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210505-5brk0.jpg",
-      "w": 2000,
-      "h": 3000,
-      "added": "2026-12-16T21:05:06.278Z",
-      "thumb": "photos/mini/20261216-210505-5brk0.jpg",
-      "small": "photos/mini/20261216-210505-5brk0-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210502-9tthi.jpg",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:05:03.123Z",
-      "thumb": "photos/mini/20261216-210502-9tthi.jpg",
-      "small": "photos/mini/20261216-210502-9tthi-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210459-c2x30.jpg",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:04:59.932Z",
-      "thumb": "photos/mini/20261216-210459-c2x30.jpg",
-      "small": "photos/mini/20261216-210459-c2x30-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210456-ux19w.jpg",
-      "w": 2000,
-      "h": 3000,
-      "added": "2026-12-16T21:04:56.865Z",
-      "thumb": "photos/mini/20261216-210456-ux19w.jpg",
-      "small": "photos/mini/20261216-210456-ux19w-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210452-d66l3.webp",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:04:52.862Z",
-      "thumb": "photos/mini/20261216-210452-d66l3.jpg",
-      "small": "photos/mini/20261216-210452-d66l3-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210449-46v21.jpg",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:04:50.201Z",
-      "thumb": "photos/mini/20261216-210449-46v21.jpg",
-      "small": "photos/mini/20261216-210449-46v21-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210446-npzt5.jpg",
-      "w": 2000,
-      "h": 3000,
-      "added": "2026-12-16T21:04:47.178Z",
-      "thumb": "photos/mini/20261216-210446-npzt5.jpg",
-      "small": "photos/mini/20261216-210446-npzt5-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210440-yfxgq.png",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:04:43.135Z",
-      "thumb": "photos/mini/20261216-210440-yfxgq.jpg",
-      "small": "photos/mini/20261216-210440-yfxgq-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210436-yx0t3.jpg",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:04:37.194Z",
-      "thumb": "photos/mini/20261216-210436-yx0t3.jpg",
-      "small": "photos/mini/20261216-210436-yx0t3-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210433-21ysh.jpg",
-      "w": 2000,
-      "h": 3000,
-      "added": "2026-12-16T21:04:34.188Z",
-      "thumb": "photos/mini/20261216-210433-21ysh.jpg",
-      "small": "photos/mini/20261216-210433-21ysh-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210429-77krc.jpg",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:04:29.842Z",
-      "thumb": "photos/mini/20261216-210429-77krc.jpg",
-      "small": "photos/mini/20261216-210429-77krc-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-210426-yzrhr.jpg",
-      "w": 3000,
-      "h": 2000,
-      "added": "2026-12-16T21:04:27.160Z",
-      "thumb": "photos/mini/20261216-210426-yzrhr.jpg",
-      "small": "photos/mini/20261216-210426-yzrhr-p.jpg"
-    },
-    {
-      "src": "/fotos-1/20261216-205839-jveq5.jpg",
-      "w": 2000,
-      "h": 3000,
-      "added": "2026-12-16T20:58:41.246Z",
-      "thumb": "photos/mini/20261216-205839-jveq5.jpg",
-      "small": "photos/mini/20261216-205839-jveq5-p.jpg"
-    }
-  ]
+  "photos": []
 }

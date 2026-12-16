@@ -416,7 +416,7 @@ $('saveBtn').onclick = async () => {
     }
     dirty();
     if(gone.some(x => x[0] === '/')) storesReady = findStores().catch(() => {});
-    msg($('upMsg'), 'Salvo! O site atualiza em cerca de 1 minuto.');
+    msg($('upMsg'), 'Salvo! O site atualiza em poucos minutos.');
   }catch(e){ dirty(); msg($('upMsg'), errText(e), true); }
   b.disabled = !!sending;
 };
@@ -567,7 +567,7 @@ async function upload(files){
     render();
   }
   m.remove();
-  const ok = added.length ? added.length + ' foto(s) publicada(s) na qualidade original. Elas aparecem no site em 1 a 3 minutos.' : '';
+  const ok = added.length ? added.length + ' foto(s) publicada(s) na qualidade original. Elas aparecem no site em poucos minutos.' : '';
   msg(box, [ok, ...fails].filter(Boolean).join('\n'), fails.length > 0);
   busy = false; $('file').value = '';
 }
